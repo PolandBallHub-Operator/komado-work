@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>komado Work — AIで仕事を速く</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<script type="module" src="https://cdn.jsdelivr.net/gh/PolandBallHub-Operator/mateui-expressive@main/matecha-3.8.0_B-all.js"></script>
+<style>
+:root{--md-ref-typeface-plain:'Noto Sans JP','Inter',system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface);font-family:var(--md-ref-typeface-plain);font-size:15px;line-height:1.6}
+.app{display:flex;height:100dvh}
+.stage{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;background:var(--md-sys-color-surface);border-radius:28px 0 0 28px;overflow:hidden}
+.acts{position:absolute;top:10px;right:16px;display:flex;gap:4px;z-index:3}
+md-top-app-bar{width:100%}
+md-card{display:block;padding:20px;--md-card-container-shape:28px}
+.hero{font-size:44px;line-height:1.15;font-weight:700;margin:12px 0 6px;letter-spacing:.01em}
+.pill{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:999px;background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);font-size:13px;font-weight:500}
+.ring{position:relative;display:grid;place-items:center}
+.ring md-circular-progress{width:240px;height:240px}
+.ring .timer{position:absolute}
+.scroll{flex:1;overflow:auto;padding:12px 28px 32px}
+.wrap{max-width:1040px;margin:0 auto}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:12px}
+.grow{flex:1;min-width:0}
+.muted{color:var(--md-sys-color-on-surface-variant);font-size:13px}
+h2{font-size:16px;font-weight:700;margin:0 0 8px}
+.panel{background:var(--md-sys-color-surface-container-low);border-radius:24px;padding:20px}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+/* Home */
+.hello{font-size:30px;font-weight:700;margin:8px 0 4px;letter-spacing:.01em}
+.cmd{display:flex;gap:8px;align-items:center;background:var(--md-sys-color-surface-container-highest);border-radius:36px;padding:6px 8px 6px 22px;margin:16px 0 12px}
+.cmd input{flex:1;border:0;outline:0;background:none;font:inherit;font-size:16px;color:inherit;min-height:44px}
+/* Chat */
+.chat{display:flex;flex-direction:column;height:100%;max-width:860px;margin:0 auto}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:16px;padding:8px 0 16px}
+.m{max-width:88%;padding:12px 16px;border-radius:20px;word-break:break-word}
+.m.user{align-self:flex-end;background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container);border-bottom-right-radius:6px;white-space:pre-wrap}
+.m.assistant{align-self:flex-start;background:var(--md-sys-color-surface-container-high);border-bottom-left-radius:6px}
+.m.err{align-self:flex-start;background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container)}
+.m pre{background:var(--md-sys-color-surface-container-highest);padding:10px 12px;border-radius:12px;overflow:auto;font-size:13px}
+.m p{margin:0 0 8px}.m p:last-child{margin:0}
+.composer{display:flex;gap:8px;align-items:flex-end;background:var(--md-sys-color-surface-container-high);border-radius:28px;padding:8px 8px 8px 20px}
+.composer textarea{flex:1;border:0;outline:0;resize:none;background:none;font:inherit;color:inherit;max-height:160px;padding:10px 0}
+/* Notes */
+.notes{display:grid;grid-template-columns:260px 1fr;gap:16px;height:100%}
+.edit{display:flex;flex-direction:column;gap:8px;min-height:0}
+.edit input.title{border:0;outline:0;background:none;font:inherit;font-size:26px;font-weight:700;color:inherit;padding:4px 0}
+.edit textarea{flex:1;min-height:320px;border:0;outline:0;resize:none;background:none;font:inherit;font-size:16px;line-height:1.85;color:inherit}
+.sugg{background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container);border-radius:20px;padding:16px;white-space:pre-wrap}
+/* Tasks */
+.task{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:16px}
+.task:hover{background:var(--md-sys-color-surface-container)}
+.task.done span{text-decoration:line-through;color:var(--md-sys-color-on-surface-variant)}
+.task span{flex:1}
+/* Focus */
+.timer{font-size:52px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:.02em}
+.tile{display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:var(--md-sys-color-surface-container-low);cursor:pointer;border:1px solid var(--md-sys-color-outline-variant);transition:border-radius .25s,background .2s}
+.tile:hover{background:var(--md-sys-color-surface-container-high);border-radius:14px}
+.tile md-icon{color:var(--md-sys-color-primary)}
+md-navigation-rail{overflow-y:auto}
+.solo md-navigation-rail{display:none}
+.gui{flex:1;min-height:320px;outline:0;overflow:auto;font-size:16px;line-height:1.85}
+.gui h1{font-size:28px}.gui h2{font-size:22px}.gui h3{font-size:18px}.gui h1,.gui h2,.gui h3{margin:1em 0 .4em}.gui p{margin:.4em 0}
+.gui blockquote{margin:.6em 0;padding:.2em 1em;border-left:4px solid var(--md-sys-color-primary);background:var(--md-sys-color-surface-container-low);border-radius:0 12px 12px 0}
+.gui pre{background:var(--md-sys-color-surface-container-highest);padding:12px 14px;border-radius:14px;overflow:auto}
+.gui code{background:var(--md-sys-color-surface-container-highest);padding:1px 6px;border-radius:6px;font-family:ui-monospace,monospace;font-size:.9em}.gui pre code{background:none;padding:0}
+.gui table{border-collapse:collapse;margin:.6em 0}.gui th,.gui td{border:1px solid var(--md-sys-color-outline-variant);padding:6px 12px;min-width:60px}.gui th{background:var(--md-sys-color-surface-container)}
+.gui img{max-width:100%;border-radius:12px}.gui ul,.gui ol{padding-left:1.4em}.gui li input{margin-right:6px}.gui hr{border:0;border-top:1px solid var(--md-sys-color-outline-variant)}.gui a{color:var(--md-sys-color-primary)}
+.mx{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mq{background:var(--md-sys-color-surface-container);border-radius:20px;padding:12px}.task.sel{background:var(--md-sys-color-secondary-container)}.pin{border:0;outline:0;font:inherit;font-size:17px;background:var(--md-sys-color-surface-container-highest);color:inherit;border-radius:28px;padding:12px 20px}
+@media(max-width:760px){.hero{font-size:32px}.grid2,.notes{grid-template-columns:1fr}.scroll{padding:8px 16px 24px}.hello{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <md-navigation-rail id="rail"></md-navigation-rail>
+  <main class="stage">
+    <md-top-app-bar id="appbar" type="medium" headline="ホーム"></md-top-app-bar>
+    <div class="acts">
+      <md-icon-button id="b-pop" aria-label="この画面を独立した小窓で開く"><md-icon>picture_in_picture_alt</md-icon></md-icon-button>
+      <md-icon-button id="b-pal" aria-label="コマンドパレット（Ctrl/Cmd+K）"><md-icon>keyboard_command_key</md-icon></md-icon-button>
+      <md-icon-button id="b-win" aria-label="小窓の設定"><md-icon>aspect_ratio</md-icon></md-icon-button>
+      <md-icon-button id="b-theme" aria-label="テーマ"><md-icon>palette</md-icon></md-icon-button>
+      <md-icon-button id="b-dark" aria-label="ダークモード"><md-icon id="dark-i">dark_mode</md-icon></md-icon-button>
+    </div>
+    <div class="scroll" id="scroll">
+
+      <section id="v-home"><div class="wrap">
+        <div class="pill"><md-icon style="font-size:18px">hub</md-icon>Joint AI：APIキー不要</div>
+        <div class="hello" id="hello"></div>
+        <div class="muted" id="today"></div>
+        <form class="cmd" id="cmd-form">
+          <md-icon>auto_awesome</md-icon>
+          <input id="cmd" placeholder="AIに頼む：議事録を要約、返信メールの下書き…" autocomplete="off">
+          <md-filled-icon-button type="submit" aria-label="送信"><md-icon>arrow_upward</md-icon></md-filled-icon-button>
+        </form>
+        <md-chip-set id="home-chips"></md-chip-set>
+        <div class="grid2" style="margin-top:20px">
+          <md-card variant="tonal"><h2>今日のタスク</h2><div id="home-tasks"></div><md-text-button data-go="tasks">すべて見る</md-text-button></md-card>
+          <div class="col">
+            <md-card variant="outlined"><h2>最近のノート</h2><div id="home-notes"></div></md-card>
+            <md-card variant="filled"><h2>よく使うツール</h2><div class="col" id="home-links" style="gap:6px"></div></md-card>
+          </div>
+        </div>
+      </div></section>
+
+      <section id="v-joint" hidden><div class="wrap" style="max-width:820px">
+        <div class="hero">聞けば、AIが答える。</div>
+        <div class="muted" style="font-size:15px">Joint AI は、質問をAIサービスへ引き渡す仕組みです。APIキーも設定も要りません。宛先を選んで聞くだけ。</div>
+        <form class="cmd" id="j-form" style="margin-top:20px">
+          <md-icon>hub</md-icon>
+          <input id="j-in" placeholder="質問や依頼を入力" autocomplete="off">
+          <md-filled-button type="submit"><md-icon slot="icon">open_in_new</md-icon>Joint AIで聞く</md-filled-button>
+        </form>
+        <div class="muted" style="margin:4px 0">宛先</div><md-chip-set id="j-prov"></md-chip-set>
+        <md-chip-set id="j-chips" style="margin-top:8px"></md-chip-set>
+        <div class="row" style="margin:20px 0 8px"><span class="muted">小窓の大きさ</span>
+          <md-segmented-button-set id="j-size" variant="outlined">
+            <md-segmented-button data-s="mobile" label="S"></md-segmented-button>
+            <md-segmented-button data-s="compact" label="M" selected></md-segmented-button>
+            <md-segmented-button data-s="tablet" label="L"></md-segmented-button>
+            <md-segmented-button data-s="wide" label="XL"></md-segmented-button>
+          </md-segmented-button-set></div>
+        <md-switch-bar id="j-always" label="ノート・タスクのAI操作も Joint AI で行う" style="width:100%"><span slot="supporting-text">オフでも、APIキー未設定なら自動で Joint AI を使います</span></md-switch-bar>
+        <div class="row" style="margin:20px 0 4px"><h2 class="grow" style="margin:0">最近の質問</h2><md-text-button id="j-clear">履歴を消す</md-text-button></div>
+        <md-list id="j-list"></md-list>
+      </div></section>
+
+      <section id="v-ai" hidden style="height:100%">
+        <div class="chat">
+          <div class="row" style="padding-bottom:8px">
+            <md-assist-chip id="b-key" label="API設定"><md-icon slot="icon">key</md-icon></md-assist-chip>
+            <span class="muted grow" id="model-label"></span>
+            <md-text-button id="b-export">会話を保存</md-text-button>
+            <md-text-button id="b-clear">新しい会話</md-text-button>
+          </div>
+          <div class="msgs" id="msgs"></div>
+          <md-chip-set id="tpl-chips" style="margin-bottom:8px"></md-chip-set>
+          <div class="composer">
+            <textarea id="chat-in" rows="1" placeholder="メッセージを入力（Enterで送信、Shift+Enterで改行）"></textarea>
+            <md-filled-icon-button id="b-send" aria-label="送信"><md-icon>arrow_upward</md-icon></md-filled-icon-button>
+          </div>
+        </div>
+      </section>
+
+      <section id="v-notes" hidden style="height:100%">
+        <div class="notes">
+          <div class="col" style="min-height:0">
+            <md-filled-button id="n-new"><md-icon slot="icon">add</md-icon>新規ノート</md-filled-button>
+            <md-list id="n-list" style="overflow:auto"></md-list>
+          </div>
+          <div class="edit">
+            <input class="title" id="n-title" placeholder="タイトル">
+            <md-segmented-button-set id="n-mode-set" variant="outlined"><md-segmented-button data-nm="gui" label="GUI（書くだけ）"></md-segmented-button><md-segmented-button data-nm="txt" label="TXT / Markdown"></md-segmented-button></md-segmented-button-set>
+            <md-toolbar variant="vibrant" id="n-tools">
+              <md-text-button data-ai="summary"><md-icon slot="icon">short_text</md-icon>要約</md-text-button>
+              <md-text-button data-ai="proof"><md-icon slot="icon">spellcheck</md-icon>校正</md-text-button>
+              <md-text-button data-ai="bullets"><md-icon slot="icon">format_list_bulleted</md-icon>箇条書き</md-text-button>
+              <md-text-button data-ai="polite"><md-icon slot="icon">mail</md-icon>丁寧に</md-text-button>
+              <md-text-button data-x="1"><md-icon slot="icon">send</md-icon>Xに投稿</md-text-button>
+              <md-text-button data-ai="todo"><md-icon slot="icon">checklist</md-icon>タスク抽出</md-text-button>
+            </md-toolbar>
+            <div class="sugg" id="n-sugg" hidden></div>
+            <div class="row" id="n-sugg-act" hidden>
+              <md-filled-tonal-button id="s-replace">選択を置換</md-filled-tonal-button>
+              <md-outlined-button id="s-insert">末尾に追加</md-outlined-button>
+              <md-text-button id="s-drop">破棄</md-text-button>
+            </div>
+            <md-toolbar variant="standard" id="n-fmt" style="flex-wrap:wrap"><md-icon-button data-c="block:H1" aria-label="大見出し"><md-icon>format_h1</md-icon></md-icon-button><md-icon-button data-c="block:H2" aria-label="中見出し"><md-icon>format_h2</md-icon></md-icon-button><md-icon-button data-c="block:H3" aria-label="小見出し"><md-icon>format_h3</md-icon></md-icon-button><md-icon-button data-c="exec:bold" aria-label="太字"><md-icon>format_bold</md-icon></md-icon-button><md-icon-button data-c="exec:italic" aria-label="斜体"><md-icon>format_italic</md-icon></md-icon-button><md-icon-button data-c="exec:strikeThrough" aria-label="取り消し線"><md-icon>strikethrough_s</md-icon></md-icon-button><md-icon-button data-c="exec:insertUnorderedList" aria-label="箇条書き"><md-icon>format_list_bulleted</md-icon></md-icon-button><md-icon-button data-c="exec:insertOrderedList" aria-label="番号リスト"><md-icon>format_list_numbered</md-icon></md-icon-button><md-icon-button data-c="task" aria-label="チェックリスト"><md-icon>checklist</md-icon></md-icon-button><md-icon-button data-c="block:BLOCKQUOTE" aria-label="引用"><md-icon>format_quote</md-icon></md-icon-button><md-icon-button data-c="code" aria-label="インラインコード"><md-icon>code</md-icon></md-icon-button><md-icon-button data-c="pre" aria-label="コードブロック"><md-icon>terminal</md-icon></md-icon-button><md-icon-button data-c="table" aria-label="表"><md-icon>table_chart</md-icon></md-icon-button><md-icon-button data-c="link" aria-label="リンク"><md-icon>link</md-icon></md-icon-button><md-icon-button data-c="img" aria-label="画像"><md-icon>image</md-icon></md-icon-button><md-icon-button data-c="exec:insertHorizontalRule" aria-label="区切り線"><md-icon>horizontal_rule</md-icon></md-icon-button></md-toolbar>
+            <div class="gui" id="n-gui" contenteditable="true" role="textbox" aria-multiline="true" aria-label="ノート本文"></div>
+            <textarea id="n-body" placeholder="Markdownをそのまま書けます。テキストを選択してAI操作を押すと、その部分だけを処理します。"></textarea>
+            <div class="row muted"><span id="n-count">0文字</span><md-text-button id="n-vim">Vim：オフ</md-text-button><span id="n-mode"></span><span class="grow"></span><md-text-button id="n-copy">MDをコピー</md-text-button><md-text-button id="n-dl">ダウンロード</md-text-button><md-text-button id="n-del">削除</md-text-button></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="v-tasks" hidden><div class="wrap" style="max-width:900px">
+        <form class="row" id="t-form" style="margin-bottom:12px">
+          <md-outlined-text-field id="t-in" label="やることを追加" class="grow"></md-outlined-text-field>
+          <md-filled-button type="submit"><md-icon slot="icon">add</md-icon>追加</md-filled-button>
+        </form>
+        <div class="row" style="margin-bottom:12px">
+          <md-filled-tonal-button id="t-ai"><md-icon slot="icon">auto_awesome</md-icon>AIで優先順位をつける</md-filled-tonal-button>
+          <md-text-button id="t-clear">完了を削除</md-text-button>
+          <md-text-button id="t-rep"><md-icon slot="icon">summarize</md-icon>日報を作る</md-text-button>
+          <md-text-button id="t-csv"><md-icon slot="icon">table_view</md-icon>稼働CSV</md-text-button>
+          <md-segmented-button-set id="t-view" variant="outlined"><md-segmented-button data-t="list" label="リスト" selected></md-segmented-button><md-segmented-button data-t="matrix" label="4象限"></md-segmented-button></md-segmented-button-set>
+        </div>
+        <div class="sugg" id="t-sugg" hidden style="margin-bottom:12px"></div>
+        <div class="panel" id="t-list"></div>
+      </div></section>
+
+      <section id="v-memo" hidden><div class="wrap">
+        <md-card variant="tonal" class="col">
+          <div class="row"><md-icon>content_paste_go</md-icon><b class="grow">Ctrl+V で文字・URL・画像・ファイルをそのまま保存（IndexedDB）</b>
+            <md-outlined-button id="m-up"><md-icon slot="icon">upload_file</md-icon>ファイルを選ぶ</md-outlined-button><input type="file" id="m-file" multiple hidden></div>
+          <md-outlined-text-field id="m-in" label="ミニメモ・URL（Enterで保存）"></md-outlined-text-field>
+        </md-card>
+        <md-card variant="outlined" class="col" style="margin-top:12px">
+          <div class="row"><md-icon>brush</md-icon><b>Photopeaで爆速編集</b><span class="muted">画像カードの ✎ から、下のスクリプトを自動実行して開きます</span></div>
+          <md-outlined-text-field id="pp-script" label="Photopeaスクリプト（任意）" type="textarea" rows="2"></md-outlined-text-field>
+          <div class="row"><md-chip-set id="pp-pre"></md-chip-set><span class="grow"></span><md-text-button id="pp-blank"><md-icon slot="icon">open_in_new</md-icon>空のPhotopea</md-text-button></div>
+        </md-card>
+        <div class="row" style="margin:16px 0"><md-chip-set id="m-filter"><md-filter-chip label="すべて" data-f="all" selected></md-filter-chip><md-filter-chip label="メモ" data-f="text"></md-filter-chip><md-filter-chip label="URL" data-f="url"></md-filter-chip><md-filter-chip label="ファイル・画像" data-f="file"></md-filter-chip></md-chip-set><span class="grow"></span><span class="muted" id="m-count"></span></div>
+        <div class="grid3" id="m-grid"></div>
+      </div></section>
+
+      <section id="v-actions" hidden><div class="wrap" style="max-width:820px">
+        <div class="muted" style="margin-bottom:12px">プロンプトを保存して、ワンクリックで実行します。使える変数：{{選択テキスト}} {{ノート}} {{完了タスク}} {{稼働}} {{日付}}</div>
+        <md-card variant="tonal" class="col"><md-outlined-text-field id="ac-name" label="名前"></md-outlined-text-field><md-outlined-text-field id="ac-p" label="プロンプト" type="textarea" rows="4"></md-outlined-text-field><div class="row"><md-filled-button id="ac-save">保存</md-filled-button></div></md-card>
+        <md-list id="ac-list" style="margin-top:12px"></md-list>
+      </div></section>
+
+      <section id="v-launch" hidden><div class="wrap">
+        <div class="row" style="margin-bottom:12px">
+          <form id="l-form" class="row grow">
+            <md-outlined-text-field id="l-in" label="URLまたは検索語を小窓で開く" class="grow"><md-icon slot="leading-icon">search</md-icon></md-outlined-text-field>
+            <md-filled-button type="submit">開く</md-filled-button>
+          </form>
+          <md-filled-tonal-button id="l-add"><md-icon slot="icon">add</md-icon>ツールを追加</md-filled-tonal-button>
+        </div>
+        <div id="l-groups"></div>
+      </div></section>
+
+      <section id="v-focus" hidden><div class="wrap" style="max-width:520px">
+        <div class="panel col" style="align-items:center;gap:16px">
+          <div class="muted" id="f-date"></div>
+          <div hidden id="f-time"></div>
+          <div class="ring"><md-circular-progress id="f-bar" wavy thick value="1"></md-circular-progress><div class="timer" id="f-time2"></div></div>
+          <md-segmented-button-set id="f-set" variant="outlined">
+            <md-segmented-button data-m="15" label="15分"></md-segmented-button>
+            <md-segmented-button data-m="25" label="25分" selected></md-segmented-button>
+            <md-segmented-button data-m="45" label="45分"></md-segmented-button>
+          </md-segmented-button-set>
+          <div class="row"><md-filled-button id="f-go">開始</md-filled-button><md-text-button id="f-reset">リセット</md-text-button></div>
+          <div class="muted" id="f-done"></div>
+        </div>
+      </div></section>
+    </div>
+  </main>
+</div>
+
+<md-dialog id="d-pal">
+  <div slot="headline">コマンド</div>
+  <div slot="content" class="col" style="min-width:min(520px,78vw)">
+    <input id="pal-in" class="pin" placeholder="コマンドを検索（↑↓で選択、Enterで実行）" autocomplete="off">
+    <div id="pal-list" style="max-height:48vh;overflow:auto"></div>
+  </div>
+</md-dialog>
+
+<md-dialog id="d-api">
+  <div slot="headline">AI接続の設定</div>
+  <div slot="content" class="col" style="min-width:min(380px,70vw)">
+    <md-outlined-select id="a-prov" label="プロバイダー">
+      <md-select-option value="local"><div slot="headline">ローカルLLM（Ollama / LM Studio）</div></md-select-option>
+      <md-select-option value="gemini" selected><div slot="headline">Google Gemini</div></md-select-option>
+      <md-select-option value="claude"><div slot="headline">Anthropic Claude</div></md-select-option>
+      <md-select-option value="openai"><div slot="headline">OpenAI</div></md-select-option>
+      <md-select-option value="custom"><div slot="headline">OpenAI互換（OpenRouter等）</div></md-select-option>
+    </md-outlined-select>
+    <md-outlined-text-field id="a-end" label="エンドポイントURL" placeholder="https://openrouter.ai/api/v1/chat/completions"></md-outlined-text-field>
+    <md-outlined-text-field id="a-key" label="APIキー" type="password" supporting-text="ローカルLLMは空欄で可。このブラウザ内にのみ保存されます"></md-outlined-text-field>
+    <md-outlined-text-field id="a-model" label="モデル名"></md-outlined-text-field>
+    <md-outlined-text-field id="a-sys" label="システムプロンプト（任意）" type="textarea" rows="2"></md-outlined-text-field>
+  </div>
+  <div slot="actions"><md-text-button id="a-cancel">キャンセル</md-text-button><md-filled-button id="a-save">保存</md-filled-button></div>
+</md-dialog>
+
+<md-dialog id="d-link">
+  <div slot="headline">ツールを追加</div>
+  <div slot="content" class="col" style="min-width:min(340px,70vw)">
+    <md-outlined-text-field id="k-name" label="名前"></md-outlined-text-field>
+    <md-outlined-text-field id="k-url" label="URL"></md-outlined-text-field>
+    <md-outlined-select id="k-grp" label="グループ">
+      <md-select-option value="AI" selected><div slot="headline">AI</div></md-select-option>
+      <md-select-option value="コミュニケーション"><div slot="headline">コミュニケーション</div></md-select-option>
+      <md-select-option value="ドキュメント"><div slot="headline">ドキュメント</div></md-select-option>
+    </md-outlined-select>
+  </div>
+  <div slot="actions"><md-text-button id="k-cancel">キャンセル</md-text-button><md-filled-button id="k-save">追加</md-filled-button></div>
+</md-dialog>
+
+<md-dialog id="d-win">
+  <div slot="headline">小窓の大きさと位置</div>
+  <div slot="content" class="col" style="min-width:min(320px,70vw)">
+    <md-outlined-select id="w-size" label="サイズ">
+      <md-select-option value="mobile"><div slot="headline">モバイル 420×760</div></md-select-option>
+      <md-select-option value="compact" selected><div slot="headline">コンパクト 560×700</div></md-select-option>
+      <md-select-option value="tablet"><div slot="headline">タブレット 960×720</div></md-select-option>
+      <md-select-option value="wide"><div slot="headline">ワイド 1220×800</div></md-select-option>
+    </md-outlined-select>
+    <md-outlined-select id="w-pos" label="位置">
+      <md-select-option value="right" selected><div slot="headline">右端</div></md-select-option>
+      <md-select-option value="center"><div slot="headline">中央</div></md-select-option>
+      <md-select-option value="left"><div slot="headline">左端</div></md-select-option>
+    </md-outlined-select>
+  </div>
+  <div slot="actions"><md-filled-button id="w-ok">完了</md-filled-button></div>
+</md-dialog>
+
+<md-dialog id="d-theme">
+  <div slot="headline">テーマと設定</div>
+  <div slot="content" class="col" style="min-width:min(320px,70vw)">
+    <label class="row">メインカラー <input type="color" id="th-seed" value="#2b59c3" style="width:44px;height:44px;border:0;padding:0;background:none"></label>
+    <md-segmented-button-set id="th-var" variant="outlined">
+      <md-segmented-button data-v="tonal" label="Tonal" selected></md-segmented-button>
+      <md-segmented-button data-v="expressive" label="Expressive"></md-segmented-button>
+      <md-segmented-button data-v="vibrant" label="Vibrant"></md-segmented-button>
+    </md-segmented-button-set>
+  </div>
+  <div class="row" slot="content"><md-outlined-button id="ex-out"><md-icon slot="icon">download</md-icon>設定をJSONで出力</md-outlined-button><md-outlined-button id="ex-in"><md-icon slot="icon">upload</md-icon>読み込む</md-outlined-button><input type="file" id="ex-file" accept=".json" hidden><span class="muted">APIキーは出力されません</span></div>
+  <div slot="actions"><md-text-button id="th-reset">リセット</md-text-button><md-filled-button id="th-ok">閉じる</md-filled-button></div>
+</md-dialog>
+
+<script type="module">
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const S={get:(k,d)=>{try{const v=localStorage.getItem('kw.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set:(k,v)=>{try{localStorage.setItem('kw.'+k,JSON.stringify(v))}catch{}}};
+const toast=m=>window.MateCha?.toast?.(m);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const download=(name,text,type='text/plain')=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+const show=el=>{el.hidden=false}, hide=el=>{el.hidden=true};
+
+/* ---------- ナビゲーション ---------- */
+const NAV=[['home','ホーム','home'],['joint','Joint AI','hub'],['ai','チャット','auto_awesome'],['memo','Memo','content_paste'],['notes','Npad','edit_note'],['tasks','タスク','task_alt'],['actions','アクション','bolt'],['launch','小窓','open_in_new'],['focus','集中','timer']];
+const TITLES={home:'ホーム',joint:'Joint AI',ai:'AIチャット（API）',notes:'komado.Npad',memo:'komado.Memo',tasks:'タスク',actions:'カスタムアクション',launch:'小窓ランチャー',focus:'集中タイマー'};
+let view='home';
+const mkNav=(tag,item)=>NAV.map(([id,label,icon])=>`<${item} data-v="${id}" label="${label}" ${id===view?'active':''}><md-icon slot="inactive-icon">${icon}</md-icon><md-icon slot="active-icon">${icon}</md-icon></${item}>`).join('');
+$('#rail').innerHTML=`<md-fab slot="fab" size="small" aria-label="Joint AIに聞く" data-v="joint"><md-icon slot="icon">auto_awesome</md-icon></md-fab>`+mkNav('rail','md-navigation-rail-item');
+function go(v){
+  view=v;
+  NAV.forEach(([id])=>{const s=$('#v-'+id);s.hidden=id!==v});
+  $$('[data-v]').forEach(e=>{if(e.tagName!=='MD-FAB'){e.toggleAttribute('active',e.dataset.v===v)}});
+  $('#appbar').setAttribute('headline',TITLES[v]);$('#appbar').setAttribute('type',(v==='ai'||v==='notes')?'small':'medium');
+  $('#scroll').style.overflow=(v==='ai'||v==='notes')?'hidden':'auto';
+  if(v==='home')renderHome(); if(v==='tasks')renderTasks(); if(v==='notes')renderNotes(); if(v==='launch')renderLinks(); if(v==='ai')$('#chat-in').focus(); if(v==='actions')renderActs(); if(v==='memo')renderMemos(); $('#b-pop').hidden=document.body.classList.contains('solo'); if(v==='joint'){renderJoint();$('#j-in').focus()}
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-v],[data-go]');if(t)go(t.dataset.v||t.dataset.go)});
+
+/* ---------- 小窓 ---------- */
+const SIZES={pp:[1000,720],mobile:[420,760],compact:[560,700],tablet:[960,720],wide:[1220,800]};
+let win=S.get('win',{size:'compact',pos:'right'});
+function openWin(url,name='w',size){
+  const [w,h]=SIZES[size||win.size]||SIZES.compact, aw=screen.availWidth||1440, ah=screen.availHeight||900;
+  const left=win.pos==='left'?24:win.pos==='center'?Math.round((aw-w)/2):Math.max(0,aw-w-24);
+  const p=window.open(url,'kw_'+name.replace(/\W/g,'_'),`width=${w},height=${h},left=${left},top=${Math.round((ah-h)/2)},popup=yes,resizable=yes,scrollbars=yes`);
+  if(!p)toast('ポップアップがブロックされました。ブラウザの設定で許可してください。');else p.focus();
+  return p;
+}
+const toUrl=q=>{q=q.trim();if(!q)return null;if(/^https?:\/\//i.test(q))return q;if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(q))return 'https://'+q;return 'https://www.google.com/search?q='+encodeURIComponent(q)};
+const LINKS0=[['ChatGPT','https://chatgpt.com/','AI'],['Gemini','https://gemini.google.com/','AI'],['Claude','https://claude.ai/','AI'],['Perplexity','https://www.perplexity.ai/','AI'],['Slack','https://slack.com/signin','コミュニケーション'],['Microsoft Teams','https://teams.microsoft.com/','コミュニケーション'],['Google Chat','https://chat.google.com/','コミュニケーション'],['Google ドキュメント','https://docs.google.com/','ドキュメント'],['Notion','https://www.notion.so/','ドキュメント']].map(([name,url,group])=>({id:uid()+name,name,url,group}));
+let links=S.get('links',LINKS0);
+function renderLinks(){
+  const groups=[...new Set(links.map(l=>l.group))];
+  $('#l-groups').innerHTML=groups.map(g=>`<h2 style="margin-top:16px">${esc(g)}</h2><div class="grid3">${links.filter(l=>l.group===g).map(l=>`<div class="tile" data-open="${l.id}"><md-icon>open_in_new</md-icon><div class="grow"><div>${esc(l.name)}</div><div class="muted">${esc(new URL(l.url).hostname)}</div></div><md-icon-button data-rm="${l.id}" aria-label="削除"><md-icon>close</md-icon></md-icon-button></div>`).join('')}</div>`).join('');
+}
+$('#l-groups').addEventListener('click',e=>{
+  const rm=e.target.closest('[data-rm]');if(rm){links=links.filter(l=>l.id!==rm.dataset.rm);S.set('links',links);renderLinks();return}
+  const t=e.target.closest('[data-open]');if(t){const l=links.find(x=>x.id===t.dataset.open);if(l)openWin(l.url,l.name)}
+});
+$('#l-form').addEventListener('submit',e=>{e.preventDefault();const u=toUrl($('#l-in').value);if(u){openWin(u,'search');$('#l-in').value=''}});
+$('#l-add').onclick=()=>{$('#k-name').value='';$('#k-url').value='';$('#d-link').show()};
+$('#k-cancel').onclick=()=>$('#d-link').close();
+$('#k-save').onclick=()=>{
+  let url=$('#k-url').value.trim(),name=$('#k-name').value.trim();
+  if(!name||!url){toast('名前とURLを入力してください');return}
+  if(!/^https?:\/\//i.test(url))url='https://'+url;
+  try{new URL(url)}catch{toast('URLの形式が正しくありません');return}
+  links.push({id:uid(),name,url,group:$('#k-grp').value||'AI'});S.set('links',links);$('#d-link').close();renderLinks();
+};
+
+/* ---------- Joint AI（API不要） ---------- */
+const JP={google:['Google AI','https://google.com/ai?q='],claude:['Claude','https://claude.ai/new?q='],chatgpt:['ChatGPT','https://chatgpt.com/?q='],perplexity:['Perplexity','https://www.perplexity.ai/search?q='],felo:['Felo','https://felo.ai/search?q='],copilot:['Copilot','https://bing.com/copilotsearch?q=']};
+let jp=S.get('jp','google');if(!JP[jp])jp='google';
+let jh=S.get('jh',[]), jAlways=S.get('jAlways',false);
+const useJoint=()=>jAlways||(!cfg.apiKey&&cfg.provider!=='local');
+function joint(q){
+  q=String(q).trim();if(!q)return;
+  if(q.length>1800){q=q.slice(0,1800);toast('長いため先頭1800文字で送りました')}
+  openWin(JP[jp][1]+encodeURIComponent(q),'joint');
+  jh=[{q,t:Date.now()},...jh.filter(x=>x.q!==q)].slice(0,20);S.set('jh',jh);if(view==='joint')renderJoint();
+}
+function renderJoint(){
+  $('#j-prov').innerHTML=Object.entries(JP).map(([k,v])=>`<md-filter-chip label="${v[0]}" data-jp="${k}" ${k===jp?'selected':''}></md-filter-chip>`).join('');
+  $('#j-list').innerHTML=jh.length?jh.map((x,i)=>`<md-list-item type="button" data-jh="${i}"><md-icon slot="start">history</md-icon><div slot="headline">${esc(x.q.slice(0,80))}</div><div slot="supporting-text">${new Date(x.t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</div><md-icon slot="end">open_in_new</md-icon></md-list-item>`).join(''):'<md-list-item><div slot="headline" class="muted">まだ質問がありません</div></md-list-item>';
+  $('#j-always').selected=jAlways;
+  $$('#j-size md-segmented-button').forEach(b=>b.selected=b.dataset.s===win.size);
+}
+$('#j-form').addEventListener('submit',e=>{e.preventDefault();const t=$('#j-in').value;if(t.trim()){joint(t);$('#j-in').value=''}});
+$('#j-prov').addEventListener('click',e=>{const c=e.target.closest('[data-jp]');if(!c)return;jp=c.dataset.jp;S.set('jp',jp);$$('#j-prov md-filter-chip').forEach(x=>x.selected=x===c)});
+$('#j-list').addEventListener('click',e=>{const i=e.target.closest('[data-jh]');if(i)joint(jh[i.dataset.jh].q)});
+$('#j-clear').onclick=()=>{jh=[];S.set('jh',jh);renderJoint()};
+$('#j-size').addEventListener('click',e=>{const b=e.target.closest('md-segmented-button');if(b){win.size=b.dataset.s;S.set('win',win)}});
+$('#j-always').addEventListener('change',e=>{jAlways=!!e.target.selected;S.set('jAlways',jAlways)});
+
+/* ---------- AI（APIチャット） ---------- */
+const MODELS={gemini:'gemini-2.5-flash',claude:'claude-sonnet-5-5',openai:'gpt-4o-mini',custom:'openai/gpt-4o-mini',local:'llama3.1'}
+const LOCAL='http://localhost:11434/v1/chat/completions';;
+let cfg=S.get('api',{provider:'gemini',endpoint:'',apiKey:'',model:MODELS.gemini,system:'あなたは日本のビジネスパーソンを支える、簡潔で正確なアシスタントです。結論から述べ、必要なら箇条書きを使ってください。'});
+let history=[];
+async function ask(messages,system=cfg.system){
+  const {provider:p,apiKey:k,model:m,endpoint}=cfg;
+  if(!k&&p!=='local')throw new Error('APIキーが未設定です。「API設定」から入力してください。');
+  let res,data;
+  if(p==='gemini'){
+    res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:messages.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content}]})),...(system?{systemInstruction:{parts:[{text:system}]}}:{})})});
+    data=await res.json();if(!res.ok)throw new Error(data.error?.message||'Gemini '+res.status);
+    return data.candidates?.[0]?.content?.parts?.map(x=>x.text).join('')||'（空の応答）';
+  }
+  if(p==='claude'){
+    res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:m,max_tokens:2048,...(system?{system}:{}),messages})});
+    data=await res.json();if(!res.ok)throw new Error(data.error?.message||'Claude '+res.status);
+    return data.content?.map(x=>x.text||'').join('')||'（空の応答）';
+  }
+  res=await fetch(p==='openai'?'https://api.openai.com/v1/chat/completions':p==='local'?(endpoint||LOCAL):(endpoint||'https://openrouter.ai/api/v1/chat/completions'),{method:'POST',headers:{'Content-Type':'application/json',...(k?{Authorization:'Bearer '+k}:{})},body:JSON.stringify({model:m,messages:[...(system?[{role:'system',content:system}]:[]),...messages]})});
+  data=await res.json();if(!res.ok)throw new Error(data.error?.message||'API '+res.status);
+  return data.choices?.[0]?.message?.content||'（空の応答）';
+}
+const md=t=>{
+  const parts=String(t).split(/```(?:\w+)?\n?/);
+  return parts.map((s,i)=>i%2?`<pre>${esc(s.replace(/\n$/,''))}</pre>`:esc(s).split(/\n{2,}/).map(p=>`<p>${p.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>')}</p>`).join('')).join('');
+};
+function bubble(role,text){const d=document.createElement('div');d.className='m '+role;if(role==='assistant')d.innerHTML=md(text);else d.textContent=text;const box=$('#msgs');box.appendChild(d);box.scrollTop=box.scrollHeight;return d}
+function modelLabel(){$('#model-label').textContent=(cfg.apiKey||cfg.provider==='local')?`${cfg.provider} / ${cfg.model}`:'未接続：API設定からキーを登録してください'}
+async function send(text){
+  text=text.trim();if(!text)return;
+  history.push({role:'user',content:text});bubble('user',text);
+  const w=bubble('assistant','');w.innerHTML='<md-loading-indicator style="--md-loading-indicator-size:32px"></md-loading-indicator>';$('#b-send').disabled=true;
+  try{const r=await ask(history);history.push({role:'assistant',content:r});w.innerHTML=md(r)}
+  catch(e){history.pop();w.className='m err';w.textContent=e.message}
+  finally{$('#b-send').disabled=false;$('#msgs').scrollTop=1e9}
+}
+const TPL=[['議事録を要約','次のメモを議事録として整理してください。決定事項、ToDo（担当・期限）、論点に分けてください。\n\n'],['メール返信案','次のメールへの返信を、丁寧で簡潔なビジネス文体で3パターン作ってください。\n\n'],['文章を校正','次の文章の誤字脱字と読みにくい箇所を直し、変更点も示してください。\n\n'],['英訳する','次の文章を自然なビジネス英語にしてください。\n\n'],['アイデア出し','次のテーマについて、実行しやすい案を5つ、メリットと注意点付きで出してください。\n\n']];
+for(const id of ['#tpl-chips','#home-chips','#j-chips'])$(id).innerHTML=TPL.map(([l],i)=>`<md-suggestion-chip label="${l}" data-tpl="${i}"></md-suggestion-chip>`).join('');
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-tpl]');if(!c)return;
+  const txt=TPL[c.dataset.tpl][1];
+  if((useJoint()||c.closest('#j-chips'))&&!c.closest('#tpl-chips')){go('joint');const j=$('#j-in');j.value=txt;j.focus();return}
+  go('ai');const i=$('#chat-in');i.value=txt;i.focus();i.setSelectionRange(i.value.length,i.value.length);
+});
+$('#b-send').onclick=()=>{const i=$('#chat-in');const t=i.value;i.value='';i.style.height='auto';send(t)};
+$('#chat-in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#b-send').click()}});
+$('#chat-in').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,160)+'px'});
+$('#b-clear').onclick=()=>{history=[];$('#msgs').innerHTML='';greet()};
+$('#b-export').onclick=()=>history.length?download(`chat-${Date.now()}.md`,history.map(m=>`## ${m.role==='user'?'あなた':'AI'}\n\n${m.content}`).join('\n\n')):toast('保存する会話がありません');
+function greet(){bubble('assistant','何を進めますか？ 下のテンプレートから選ぶか、メモやメール本文をそのまま貼り付けてください。')}
+$('#cmd-form').addEventListener('submit',e=>{e.preventDefault();const t=$('#cmd').value;if(!t.trim())return;$('#cmd').value='';if(useJoint())joint(t);else{go('ai');send(t)}});
+const openApi=()=>{$('#a-prov').value=cfg.provider;$('#a-end').value=cfg.endpoint||'';$('#a-end').hidden=!['custom','local'].includes(cfg.provider);$('#a-key').value=cfg.apiKey||'';$('#a-model').value=cfg.model;$('#a-sys').value=cfg.system||'';$('#d-api').show()};
+$('#b-key').onclick=openApi;
+$('#a-prov').addEventListener('change',e=>{$('#a-end').hidden=!['custom','local'].includes(e.target.value);$('#a-end').value=e.target.value==='local'?LOCAL:'';$('#a-model').value=MODELS[e.target.value]||''});
+$('#a-cancel').onclick=()=>$('#d-api').close();
+$('#a-save').onclick=()=>{const p=$('#a-prov').value;cfg={provider:p,endpoint:$('#a-end').value.trim(),apiKey:$('#a-key').value.trim(),model:$('#a-model').value.trim()||MODELS[p],system:$('#a-sys').value.trim()};S.set('api',cfg);modelLabel();$('#d-api').close();toast('AI接続を保存しました')};
+
+/* ---------- ノート ---------- */
+let notes=S.get('notes',[{id:uid(),title:'はじめに',body:'週次定例メモ\n・売上は前週比で微増\n・新プランの価格を来週決定\n・田中さんが資料を金曜までに共有\n\nテキストを選択して、上の「要約」や「校正」を試してください。',at:Date.now()}]);
+let cur=S.get('curNote',notes[0]?.id);
+const note=()=>notes.find(n=>n.id===cur);
+let sel=null;
+function renderNotes(full=true){
+  notes.sort((a,b)=>b.at-a.at);
+  $('#n-list').innerHTML=notes.map(n=>`<md-list-item type="button" data-nid="${n.id}" ${n.id===cur?'style="background:var(--md-sys-color-secondary-container);border-radius:16px"':''}><div slot="headline">${esc(n.title||'無題')}</div><div slot="supporting-text">${new Date(n.at).toLocaleDateString('ja-JP')}</div></md-list-item>`).join('');
+  if(full){const n=note();$('#n-title').value=n?.title||'';$('#n-body').value=n?.body||'';syncGui();hide($('#n-sugg'));hide($('#n-sugg-act'));count()}
+}
+const count=()=>$('#n-count').textContent=$('#n-body').value.length+'文字';
+let tm;const persist=()=>{const n=note();if(!n)return;n.title=$('#n-title').value;n.body=$('#n-body').value;n.at=Date.now();clearTimeout(tm);tm=setTimeout(()=>{S.set('notes',notes);renderNotes(false)},400)};
+$('#n-title').oninput=persist;$('#n-body').oninput=()=>{count();persist()};
+$('#n-list').addEventListener('click',e=>{const i=e.target.closest('[data-nid]');if(i){cur=i.dataset.nid;S.set('curNote',cur);renderNotes()}});
+$('#n-new').onclick=()=>{const n={id:uid(),title:'',body:'',at:Date.now()};notes.unshift(n);cur=n.id;S.set('notes',notes);S.set('curNote',cur);renderNotes();$('#n-title').focus()};
+$('#n-del').onclick=()=>{if(!note()||!confirm('このノートを削除しますか？'))return;notes=notes.filter(n=>n.id!==cur);cur=notes[0]?.id;S.set('notes',notes);S.set('curNote',cur);renderNotes()};
+$('#n-dl').onclick=()=>{const n=note();if(n)download((n.title||'note').replace(/[\\/:*?"<>|]/g,'_')+'.md',`# ${n.title}\n\n${n.body}`,'text/markdown')};
+const AI_ACT={summary:['次の文章を3〜5行で要約してください。','要約'],proof:['次の文章の誤字脱字・不自然な表現を直してください。意味は変えず、修正後の本文だけを出力してください。','校正'],bullets:['次の文章を、要点が分かる箇条書き（・で始める）に整理してください。','箇条書き'],polite:['次の文章を、社外にも出せる丁寧なビジネス文体に書き直してください。書き直した本文だけを出力してください。','丁寧な文体'],todo:['次の文章から、やるべきことを「・内容（担当／期限）」の形で抜き出してください。不明な項目は空欄にしてください。','タスク抽出']};
+$('#n-tools').addEventListener('mousedown',e=>{if(e.target.closest('[data-ai],[data-x]')){const t=$('#n-body');sel=[t.selectionStart,t.selectionEnd];const g=getSelection();gsel=nmode==='gui'&&$('#n-gui').contains(g.anchorNode)?g.toString():''}});
+$('#n-tools').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-ai]');if(!b)return;
+  const t=$('#n-body');let [s,en]=sel||[t.selectionStart,t.selectionEnd];if(s===en){s=0;en=t.value.length}
+  const src=(nmode==='gui'?(gsel||t.value):t.value.slice(s,en)).trim();if(!src){toast('テキストを入力してください');return}
+  const [prompt,label]=AI_ACT[b.dataset.ai],box=$('#n-sugg');
+  if(useJoint()){joint(prompt+'\n\n'+src);toast('Joint AIで'+label+'を開きました');return}
+  box.innerHTML='<md-loading-indicator style="--md-loading-indicator-size:32px"></md-loading-indicator>';show(box);hide($('#n-sugg-act'));
+  try{const r=await ask([{role:'user',content:prompt+'\n\n'+src}],'あなたは優秀な編集者です。前置きや補足は書かず、結果のみを出力してください。');box.textContent=r;box._range=[s,en];box._src=src;show($('#n-sugg-act'))}
+  catch(err){box.textContent=err.message}
+});
+$('#s-replace').onclick=()=>{const t=$('#n-body'),bx=$('#n-sugg'),r=bx.textContent;let v=t.value;if(nmode==='gui'){const i=bx._src?v.indexOf(bx._src):-1;v=i>=0?v.slice(0,i)+r+v.slice(i+bx._src.length):v.replace(/\s*$/,'')+'\n\n'+r}else v=v.slice(0,bx._range[0])+r+v.slice(bx._range[1]);t.value=v;hide(bx);hide($('#n-sugg-act'));syncGui();count();persist()};
+$('#s-insert').onclick=()=>{const t=$('#n-body');t.value=t.value.replace(/\s*$/,'')+'\n\n'+$('#n-sugg').textContent;hide($('#n-sugg'));hide($('#n-sugg-act'));syncGui();count();persist()};
+$('#s-drop').onclick=()=>{hide($('#n-sugg'));hide($('#n-sugg-act'))};
+
+$('#n-tools').addEventListener('click',e=>{if(!e.target.closest('[data-x]'))return;const t=$('#n-body');let [a,b]=sel||[t.selectionStart,t.selectionEnd];if(a===b){a=0;b=t.value.length}const tx=[...(nmode==='gui'?(gsel||t.value):t.value.slice(a,b)).trim()].slice(0,140).join('');if(!tx){toast('テキストを入力してください');return}openWin('https://x.com/intent/post?text='+encodeURIComponent(tx),'x')});
+/* ---- Npad: GUI（Markdown記号なしで書ける）----*/
+const safeUrl=u=>/^(https?:|mailto:|#|\/|\.)/i.test(u)?u:'#';
+const inl=t=>esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(?<![*\w])\*([^*\n]+)\*(?!\*)/g,'<i>$1</i>').replace(/~~(.+?)~~/g,'<s>$1</s>').replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g,(m,a,u)=>`<img alt="${a}" src="${safeUrl(u)}">`).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,a,u)=>`<a href="${safeUrl(u)}">${a}</a>`);
+function mdToHtml(md){
+  const L=md.replace(/\r/g,'').split('\n'),row=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim()),LI=/^\s*([-*+]|\d+\.)\s/;let o='',i=0,m;
+  while(i<L.length){
+    const l=L[i];
+    if(/^```/.test(l)){const c=[];i++;while(i<L.length&&!/^```/.test(L[i]))c.push(L[i++]);i++;o+=`<pre><code>${esc(c.join('\n'))}</code></pre>`;continue}
+    if(m=/^(#{1,6})\s+(.*)/.exec(l)){o+=`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`;i++;continue}
+    if(/^(-{3,}|\*{3,})\s*$/.test(l)){o+='<hr>';i++;continue}
+    if(/^>\s?/.test(l)){const c=[];while(i<L.length&&/^>\s?/.test(L[i]))c.push(L[i++].replace(/^>\s?/,''));o+=`<blockquote>${c.map(inl).join('<br>')}</blockquote>`;continue}
+    if(LI.test(l)){const ord=/^\s*\d+\./.test(l),it=[];while(i<L.length&&LI.test(L[i])){const t=L[i++].replace(LI,''),k=/^\[( |x)\]\s/i.exec(t);it.push(k?`<li><input type="checkbox" ${k[1]!==' '?'checked':''}> ${inl(t.slice(4))}</li>`:`<li>${inl(t)}</li>`)}o+=`<${ord?'ol':'ul'}>${it.join('')}</${ord?'ol':'ul'}>`;continue}
+    if(/^\|.*\|\s*$/.test(l)&&/-/.test(L[i+1]||'')&&/^\|?[\s:|-]+\|?\s*$/.test(L[i+1]||'')){const h=row(l),b=[];i+=2;while(i<L.length&&/^\|.*\|\s*$/.test(L[i]))b.push(row(L[i++]));o+=`<table><thead><tr>${h.map(x=>`<th>${inl(x)}</th>`).join('')}</tr></thead><tbody>${b.map(r=>`<tr>${r.map(x=>`<td>${inl(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;continue}
+    if(!l.trim()){i++;continue}
+    const c=[L[i++]];while(i<L.length&&L[i].trim()&&!/^(```|#{1,6}\s|>|---|\|)/.test(L[i])&&!LI.test(L[i]))c.push(L[i++]);
+    o+=`<p>${c.map(inl).join('<br>')}</p>`;
+  }
+  return o||'<p><br></p>';
+}
+function htmlToMd(root){
+  const inline=n=>{let o='';n.childNodes.forEach(c=>{if(c.nodeType===3)o+=c.textContent.replace(/\u00a0/g,' ');else if(c.nodeType===1){const t=c.tagName,x=inline(c);o+=t==='B'||t==='STRONG'?(x.trim()?`**${x}**`:x):t==='I'||t==='EM'?`*${x}*`:/^(S|STRIKE|DEL)$/.test(t)?`~~${x}~~`:t==='CODE'?'`'+x+'`':t==='A'?`[${x}](${c.getAttribute('href')})`:t==='IMG'?`![${c.alt||''}](${c.getAttribute('src')})`:t==='BR'?'\n':t==='INPUT'?'':x}});return o};
+  const blk=n=>{let o='';n.childNodes.forEach(c=>{
+    if(c.nodeType===3){if(c.textContent.trim())o+=c.textContent.trim()+'\n\n';return}
+    if(c.nodeType!==1)return;const t=c.tagName,x=()=>inline(c).trim();
+    if(/^H[1-6]$/.test(t))o+='#'.repeat(+t[1])+' '+x()+'\n\n';
+    else if(t==='PRE')o+='```\n'+c.textContent.replace(/\n$/,'')+'\n```\n\n';
+    else if(t==='HR')o+='---\n\n';
+    else if(t==='BLOCKQUOTE')o+=x().split('\n').map(l=>'> '+l).join('\n')+'\n\n';
+    else if(t==='UL'||t==='OL'){[...c.children].forEach((li,i)=>{const cb=li.querySelector('input[type=checkbox]');o+=(t==='OL'?`${i+1}. `:'- ')+(cb?`[${cb.checked?'x':' '}] `:'')+inline(li).trim()+'\n'});o+='\n'}
+    else if(t==='TABLE'){const r=[...c.querySelectorAll('tr')].map(tr=>[...tr.children].map(d=>inline(d).trim().replace(/\|/g,'\\|')));if(r.length)o+='| '+r[0].join(' | ')+' |\n|'+r[0].map(()=>' --- |').join('')+'\n'+r.slice(1).map(q=>'| '+q.join(' | ')+' |').join('\n')+'\n\n'}
+    else if(t==='DIV'&&c.querySelector('p,h1,h2,h3,h4,ul,ol,pre,blockquote,table'))o+=blk(c);
+    else o+=x()+'\n\n'});return o};
+  return blk(root).replace(/\n{3,}/g,'\n\n').trim();
+}
+let nmode=S.get('nmode','gui'),gsel='';
+const syncGui=()=>{if(nmode==='gui')$('#n-gui').innerHTML=mdToHtml($('#n-body').value)};
+function setMode(m){nmode=m;S.set('nmode',m);const g=m==='gui';$('#n-gui').hidden=!g;$('#n-fmt').hidden=!g;$('#n-body').hidden=g;$('#n-vim').hidden=g;$('#n-mode').hidden=g;syncGui();$$('#n-mode-set md-segmented-button').forEach(b=>b.selected=b.dataset.nm===m)}
+$('#n-mode-set').addEventListener('click',e=>{const b=e.target.closest('md-segmented-button');if(b&&b.dataset.nm!==nmode)setMode(b.dataset.nm)});
+document.execCommand('defaultParagraphSeparator',false,'p');
+$('#n-gui').addEventListener('input',()=>{$('#n-body').value=htmlToMd($('#n-gui'));count();persist()});
+$('#n-gui').addEventListener('paste',e=>{const tx=e.clipboardData.getData('text/plain');if(!tx)return;e.preventDefault();document.execCommand('insertHTML',false,/^(#{1,6}\s|[-*>]\s|```|\d+\.\s|\|)/m.test(tx)?mdToHtml(tx):esc(tx).replace(/\n/g,'<br>'))});
+document.addEventListener('selectionchange',()=>{if(nmode==='gui'&&view==='notes'){const g=getSelection();if($('#n-gui').contains(g.anchorNode)&&!g.isCollapsed)lastSel=g.toString()}});
+$('#n-fmt').addEventListener('mousedown',e=>e.preventDefault());
+$('#n-fmt').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const g=$('#n-gui');g.focus();const [k,v]=b.dataset.c.split(':'),ex=(c,a)=>document.execCommand(c,false,a),st=getSelection().toString();
+  if(k==='block')ex('formatBlock',document.queryCommandValue('formatBlock').toLowerCase()===v.toLowerCase()?'P':v);
+  else if(k==='exec')ex(v);
+  else if(k==='task')ex('insertHTML','<ul><li><input type="checkbox"> </li></ul>');
+  else if(k==='code')ex('insertHTML',`<code>${esc(st||'code')}</code>&nbsp;`);
+  else if(k==='pre')ex('insertHTML',`<pre><code>${esc(st)}\n</code></pre><p><br></p>`);
+  else if(k==='link'){const u=prompt('リンクURL','https://');if(u)ex('createLink',safeUrl(u))}
+  else if(k==='img'){const u=prompt('画像URL','https://');if(u)ex('insertImage',safeUrl(u))}
+  else if(k==='table')ex('insertHTML','<table><thead><tr><th>項目</th><th>内容</th><th>備考</th></tr></thead><tbody><tr><td> </td><td> </td><td> </td></tr><tr><td> </td><td> </td><td> </td></tr></tbody></table><p><br></p>');
+  g.dispatchEvent(new Event('input'))});
+$('#n-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#n-body').value);toast('Markdownをコピーしました')}catch{toast('コピーできませんでした')}};
+
+let vim=S.get('vim',false),vm='i',vp='',reg='';
+const vs=()=>{$('#n-vim').textContent='Vim：'+(vim?'オン':'オフ');$('#n-mode').textContent=vim?(vm==='n'?'-- NORMAL --':'-- INSERT --'):''};
+$('#n-vim').onclick=()=>{vim=!vim;vm=vim?'n':'i';S.set('vim',vim);vs();$('#n-body').focus()};
+$('#n-body').addEventListener('keydown',e=>{
+  if(!vim||e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return;
+  const t=e.target,v=t.value,p=t.selectionStart,mv=i=>t.setSelectionRange(i,i),ch=()=>t.dispatchEvent(new Event('input'));
+  if(e.key==='Escape'){vm='n';vp='';const q=v.lastIndexOf('\n',p-1)+1;if(p>q)mv(p-1);vs();e.preventDefault();return}
+  if(vm==='i'||(e.key.length>1&&e.key!=='Enter'))return;
+  e.preventDefault();
+  const k=e.key,ls=v.lastIndexOf('\n',p-1)+1,le=v.indexOf('\n',p)<0?v.length:v.indexOf('\n',p),col=p-ls;
+  if(vp){const c=vp+k;vp='';if(c==='dd'){reg=v.slice(ls,le)+'\n';t.setRangeText('',ls,Math.min(le+1,v.length),'start');ch()}else if(c==='yy')reg=v.slice(ls,le)+'\n';else if(c==='gg')mv(0);return}
+  if('dyg'.includes(k)){vp=k;return}
+  if(k==='h')mv(Math.max(ls,p-1));
+  else if(k==='l')mv(Math.min(Math.max(ls,le-1),p+1));
+  else if(k==='j'&&le<v.length){const ne=v.indexOf('\n',le+1);mv(Math.min(le+1+col,ne<0?v.length:ne))}
+  else if(k==='k'&&ls>0){const ps=v.lastIndexOf('\n',ls-2)+1;mv(Math.min(ps+col,ls-1))}
+  else if(k==='0')mv(ls);else if(k==='$')mv(Math.max(ls,le-1));else if(k==='G')mv(v.length);
+  else if(k==='w'){const m=/\s\S/.exec(v.slice(p));mv(m?p+m.index+1:v.length)}
+  else if(k==='b'){const s2=v.slice(0,p).replace(/\s+$/,'');mv(Math.max(s2.lastIndexOf(' '),s2.lastIndexOf('\n'))+1)}
+  else if(k==='x'&&p<le){reg=v[p];t.setRangeText('',p,p+1,'start');ch()}
+  else if(k==='i')vm='i';else if(k==='a'){mv(Math.min(p+1,le));vm='i'}
+  else if(k==='I'){mv(ls);vm='i'}else if(k==='A'){mv(le);vm='i'}
+  else if(k==='o'){t.setRangeText('\n',le,le,'end');vm='i';ch()}
+  else if(k==='O'){t.setRangeText('\n',ls,ls,'start');vm='i';ch()}
+  else if(k==='p'&&reg){if(reg.endsWith('\n')){if(le>=v.length)t.setRangeText('\n'+reg.slice(0,-1),le,le,'end');else t.setRangeText(reg,le+1,le+1,'start')}else t.setRangeText(reg,p+1,p+1,'end');ch()}
+  else if(k==='u'){document.execCommand('undo')}
+  vs();
+});
+
+/* ---------- タスク ---------- */
+let tasks=S.get('tasks',[{id:uid(),text:'来週の定例アジェンダを作る',done:false},{id:uid(),text:'見積書を確認して返信する',done:false}]);
+let runTid=null,runStart=0,tlog=S.get('tlog',[]),tview='list';
+const fmtS=x=>x>=3600?`${Math.floor(x/3600)}時間${Math.floor(x%3600/60)}分`:`${Math.floor(x/60)}分`;
+const taskRow=t=>`<div class="task ${t.done?'done':''}"><md-checkbox ${t.done?'checked':''} data-tid="${t.id}" aria-label="完了"></md-checkbox><span>${esc(t.text)}${t.sec||runTid===t.id?`<small class="muted"> ${fmtS(t.sec||0)}${runTid===t.id?' ● 計測中':''}</small>`:''}</span><md-icon-button data-tflag="u:${t.id}" aria-label="緊急" ${t.u?'style="color:var(--md-sys-color-error)"':''}><md-icon>priority_high</md-icon></md-icon-button><md-icon-button data-tflag="i:${t.id}" aria-label="重要" ${t.i?'style="color:var(--md-sys-color-primary)"':''}><md-icon>star</md-icon></md-icon-button><md-icon-button data-tplay="${t.id}" aria-label="時間を計測"><md-icon>${runTid===t.id?'pause_circle':'play_circle'}</md-icon></md-icon-button><md-icon-button data-tdel="${t.id}" aria-label="削除"><md-icon>close</md-icon></md-icon-button></div>`;
+function renderTasks(){
+  const L=$('#t-list');
+  if(tview==='list'){L.innerHTML=tasks.length?tasks.map(taskRow).join(''):'<div class="muted" style="padding:12px">タスクはありません。上の欄から追加してください。</div>';return}
+  const q=[['緊急×重要：今すぐ',1,1],['重要：計画して進める',0,1],['緊急：短く片付ける',1,0],['どちらでもない：見直す',0,0]];
+  L.innerHTML=`<div class="mx">${q.map(([n,u,i])=>`<div class="mq"><h2>${n}</h2>${tasks.filter(t=>!t.done&&!!t.u===!!u&&!!t.i===!!i).map(taskRow).join('')||'<span class="muted">なし</span>'}</div>`).join('')}</div>`;
+}
+const saveTasks=()=>{S.set('tasks',tasks);renderTasks()};
+$('#t-list').addEventListener('change',e=>{const c=e.target.closest('[data-tid]');if(c){const t=tasks.find(x=>x.id===c.dataset.tid);t.done=c.checked;saveTasks()}});
+$('#t-list').addEventListener('click',e=>{const d=e.target.closest('[data-tdel]');if(d){tasks=tasks.filter(x=>x.id!==d.dataset.tdel);saveTasks()}});
+$('#t-form').addEventListener('submit',e=>{e.preventDefault();const v=$('#t-in').value.trim();if(!v)return;tasks.unshift({id:uid(),text:v,done:false});$('#t-in').value='';saveTasks()});
+$('#t-clear').onclick=()=>{tasks=tasks.filter(t=>!t.done);saveTasks()};
+$('#t-ai').onclick=async()=>{
+  const open=tasks.filter(t=>!t.done);if(!open.length){toast('未完了のタスクがありません');return}
+  if(useJoint()){joint('次のタスクを、緊急度と重要度から実行順に並べ、それぞれ一言で理由を添えてください。\n\n'+open.map(t=>'・'+t.text).join('\n'));return}
+  const box=$('#t-sugg');box.innerHTML='<md-loading-indicator style="--md-loading-indicator-size:32px"></md-loading-indicator>';show(box);
+  try{box.textContent=await ask([{role:'user',content:'次のタスクを、緊急度と重要度から実行順に並べ、それぞれ一言で理由を添えてください。\n\n'+open.map(t=>'・'+t.text).join('\n')}],'あなたは仕事の段取りに強いアシスタントです。簡潔に答えてください。')}
+  catch(e){box.textContent=e.message}
+};
+
+function stopRun(){if(!runTid)return;const t=tasks.find(x=>x.id===runTid),sec=Math.round((Date.now()-runStart)/1000);if(t){t.sec=(t.sec||0)+sec;if(sec>=5)tlog.push({d:new Date(runStart).toISOString().slice(0,10),task:t.text,sec})}S.set('tlog',tlog);runTid=null}
+function toggleTimer(id){const same=runTid===id;stopRun();if(!same){runTid=id;runStart=Date.now();toast('計測を開始しました')}saveTasks();if(view==='home')renderHome()}
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-tflag]');if(f){const [k,id]=f.dataset.tflag.split(':'),t=tasks.find(x=>x.id===id);t[k]=!t[k];saveTasks();if(view==='home')renderHome();return}
+  const p=e.target.closest('[data-tplay]');if(p)toggleTimer(p.dataset.tplay);
+});
+$('#t-view').addEventListener('click',e=>{const b=e.target.closest('md-segmented-button');if(b){tview=b.dataset.t;renderTasks()}});
+function exportCsv(){if(runTid){stopRun();saveTasks()}const m={};tlog.forEach(l=>{const k=l.d+'\t'+l.task;m[k]=(m[k]||0)+l.sec});const rows=Object.entries(m).sort().map(([k,x])=>{const [d,t]=k.split('\t');return [d,'"'+t.replace(/"/g,'""')+'"',(x/60).toFixed(1),(x/3600).toFixed(2)].join(',')});if(!rows.length){toast('稼働の記録がありません。タスクの再生ボタンで計測できます');return}download('worklog.csv','\ufeff日付,タスク,稼働(分),稼働(時間)\n'+rows.join('\n'),'text/csv')}
+$('#t-csv').onclick=exportCsv;
+
+/* ---------- カスタムアクション ---------- */
+const ACT0=[['日報の下書き','今日完了したタスクと書いたノートから、noteに載せられる日報を書いてください。構成：やったこと／学び／明日やること。\n\n完了タスク：\n{{完了タスク}}\n稼働：{{稼働}}\n\nノート：\n{{ノート}}'],['X投稿案（140字）','次のメモを、140字以内のXポスト案にしてください。開発者に刺さる書き方で、案を3つ。\n\n{{選択テキスト}}'],['LTスライド構成','次のメモを、5分のライトニングトーク用スライド構成（タイトル案と各スライドの要点）に変換してください。\n\n{{選択テキスト}}'],['note記事の見出し構成','次のメモから、note記事の見出し構成（H2・H3と各1行の要約）を作ってください。\n\n{{選択テキスト}}'],['コードレビュー','次のコードをレビューし、バグ・可読性・性能の観点で改善点を優先度順に挙げてください。\n\n{{選択テキスト}}']].map(([name,prompt])=>({id:uid()+name,name,prompt}));
+let acts=S.get('acts',ACT0),lastSel='';
+const fill=p=>{const n=note(),today=new Date().toISOString().slice(0,10),done=tasks.filter(t=>t.done).map(t=>'・'+t.text).join('\n')||'（なし）',sec=tlog.filter(l=>l.d===today).reduce((a,l)=>a+l.sec,0);return p.replace(/\{\{選択テキスト\}\}/g,lastSel||n?.body||'').replace(/\{\{ノート\}\}/g,notes.slice(0,3).map(x=>`# ${x.title}\n${x.body}`).join('\n\n')).replace(/\{\{完了タスク\}\}/g,done).replace(/\{\{稼働\}\}/g,fmtS(sec)).replace(/\{\{日付\}\}/g,today)};
+const runPrompt=p=>{p=fill(p);if(useJoint())joint(p);else{go('ai');send(p)}};
+function renderActs(){$('#ac-list').innerHTML=acts.map(a=>`<md-list-item type="button" data-act="${a.id}"><md-icon slot="start">play_arrow</md-icon><div slot="headline">${esc(a.name)}</div><div slot="supporting-text">${esc(a.prompt.replace(/\n/g,' ').slice(0,70))}</div><md-icon-button slot="end" data-acdel="${a.id}" aria-label="削除"><md-icon>delete</md-icon></md-icon-button></md-list-item>`).join('')}
+$('#ac-list').addEventListener('click',e=>{const d=e.target.closest('[data-acdel]');if(d){acts=acts.filter(a=>a.id!==d.dataset.acdel);S.set('acts',acts);renderActs();return}const r=e.target.closest('[data-act]');if(r)runPrompt(acts.find(a=>a.id===r.dataset.act).prompt)});
+$('#ac-save').onclick=()=>{const name=$('#ac-name').value.trim(),prompt=$('#ac-p').value.trim();if(!name||!prompt){toast('名前とプロンプトを入力してください');return}acts=[{id:uid(),name,prompt},...acts.filter(a=>a.name!==name)];S.set('acts',acts);$('#ac-name').value=$('#ac-p').value='';renderActs()};
+$('#t-rep').onclick=()=>runPrompt(ACT0[0].prompt);
+$('#n-body').addEventListener('select',e=>lastSel=e.target.value.slice(e.target.selectionStart,e.target.selectionEnd));
+$('#n-body').addEventListener('keyup',e=>lastSel=e.target.value.slice(e.target.selectionStart,e.target.selectionEnd));
+
+/* ---------- ホーム ---------- */
+function renderHome(){
+  const h=new Date().getHours();
+  $('#hello').textContent=h<11?'おはようございます':h<18?'お疲れさまです':'今日もお疲れさまでした';
+  $('#today').textContent=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  const open=tasks.filter(t=>!t.done).slice(0,5);
+  $('#home-tasks').innerHTML=open.length?open.map(taskRow).join(''):'<div class="muted">未完了のタスクはありません</div>';
+  $('#home-notes').innerHTML=notes.slice(0,3).map(n=>`<div class="task" style="cursor:pointer" data-open-note="${n.id}"><md-icon>description</md-icon><span>${esc(n.title||'無題')}</span></div>`).join('')||'<div class="muted">ノートはまだありません</div>';
+  $('#home-links').innerHTML=links.slice(0,4).map(l=>`<div class="task" style="cursor:pointer" data-open="${l.id}"><md-icon>open_in_new</md-icon><span>${esc(l.name)}</span></div>`).join('');
+}
+$('#v-home').addEventListener('change',e=>{const c=e.target.closest('[data-tid]');if(c){tasks.find(x=>x.id===c.dataset.tid).done=c.checked;saveTasks();renderHome()}});
+$('#v-home').addEventListener('click',e=>{
+  const d=e.target.closest('[data-tdel]');if(d){tasks=tasks.filter(x=>x.id!==d.dataset.tdel);saveTasks();renderHome();return}
+  const n=e.target.closest('[data-open-note]');if(n){cur=n.dataset.openNote;S.set('curNote',cur);go('notes');return}
+  const o=e.target.closest('[data-open]');if(o){const l=links.find(x=>x.id===o.dataset.open);if(l)openWin(l.url,l.name)}
+});
+
+/* ---------- 集中タイマー ---------- */
+let total=1500,left=total,tid=null,sessions=S.get('sessions',{day:'',n:0});
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function drawTimer(){$('#f-time').textContent=$('#f-time2').textContent=fmt(left);$('#f-bar').value=total?left/total:0;document.title=tid?`${fmt(left)} — komado Work`:'komado Work — AIで仕事を速く'}
+function drawDone(){const d=new Date().toDateString();if(sessions.day!==d)sessions={day:d,n:0};$('#f-done').textContent=`今日の集中：${sessions.n}回`}
+$('#f-go').onclick=()=>{
+  if(tid){clearInterval(tid);tid=null;$('#f-go').textContent='再開';drawTimer();return}
+  $('#f-go').textContent='一時停止';
+  tid=setInterval(()=>{left--;if(left<=0){clearInterval(tid);tid=null;left=0;$('#f-go').textContent='開始';const d=new Date().toDateString();if(sessions.day!==d)sessions={day:d,n:0};sessions.n++;S.set('sessions',sessions);drawDone();toast('集中タイムが終わりました。少し休憩しましょう')}drawTimer()},1000);
+};
+$('#f-reset').onclick=()=>{clearInterval(tid);tid=null;left=total;$('#f-go').textContent='開始';drawTimer()};
+$('#f-set').addEventListener('click',e=>{const b=e.target.closest('md-segmented-button');if(!b)return;clearInterval(tid);tid=null;total=left=Number(b.dataset.m)*60;$('#f-go').textContent='開始';drawTimer()});
+
+/* ---------- 設定・テーマ ---------- */
+$('#b-win').onclick=()=>{$('#w-size').value=win.size;$('#w-pos').value=win.pos;$('#d-win').show()};
+$('#w-size').addEventListener('change',e=>{win.size=e.target.value;S.set('win',win)});
+$('#w-pos').addEventListener('change',e=>{win.pos=e.target.value;S.set('win',win)});
+$('#w-ok').onclick=()=>$('#d-win').close();
+$('#b-theme').onclick=()=>$('#d-theme').show();
+$('#th-ok').onclick=()=>$('#d-theme').close();
+const theme=S.get('theme',{seed:'#2b59c3',variant:'tonal',dark:'auto'});
+const applyTheme=()=>{window.MateCha?.setSeed(theme.seed,theme.variant);window.MateCha?.setDark(theme.dark);$('#dark-i').textContent=(theme.dark===true||(theme.dark==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'light_mode':'dark_mode';S.set('theme',theme)};
+$('#th-seed').oninput=e=>{theme.seed=e.target.value;applyTheme()};
+$('#th-var').addEventListener('click',e=>{const b=e.target.closest('md-segmented-button');if(b){theme.variant=b.dataset.v;applyTheme()}});
+$('#th-reset').onclick=()=>{theme.seed='#2b59c3';theme.variant='tonal';theme.dark='auto';$('#th-seed').value=theme.seed;applyTheme()};
+$('#b-dark').onclick=()=>{const dark=theme.dark===true||(theme.dark==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);theme.dark=!dark;applyTheme()};
+
+/* ---------- komado.Memo（IndexedDB） ---------- */
+const DB=(()=>{let d;const open=()=>d||(d=new Promise((ok,ng)=>{const r=indexedDB.open('komado_work',1);r.onupgradeneeded=()=>r.result.createObjectStore('memos',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)}));
+  const tx=async(mode,f)=>{const db=await open();return new Promise((ok,ng)=>{const t=db.transaction('memos',mode),q=f(t.objectStore('memos'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ng(t.error)})};
+  return{all:()=>tx('readonly',s=>s.getAll()),put:v=>tx('readwrite',s=>s.put(v)),del:k=>tx('readwrite',s=>s.delete(k))}})();
+let mfilter='all',murls=[];
+const fmtB=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB';
+const isImgUrl=u=>/\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i.test(u);
+async function saveMemo(m){try{await DB.put({id:uid(),at:Date.now(),...m});if(view==='memo')renderMemos()}catch(e){toast('保存に失敗しました：'+e.message)}}
+async function saveFiles(fs){fs=[...fs];for(const f of fs)await saveMemo({type:'file',name:f.name||'貼り付け.'+(f.type.split('/')[1]||'bin'),mime:f.type,size:f.size,blob:f});if(fs.length)toast(fs.length+'件のファイルを保存しました')}
+async function saveText(t){t=t.trim();if(!t)return;await saveMemo(/^https?:\/\/\S+$/i.test(t)?{type:'url',content:t}:{type:'text',content:t});toast('保存しました')}
+async function renderMemos(){
+  murls.forEach(u=>URL.revokeObjectURL(u));murls=[];
+  let all;try{all=(await DB.all()).sort((a,b)=>b.at-a.at)}catch{$('#m-grid').innerHTML='<md-card variant="outlined" style="grid-column:1/-1">IndexedDBを利用できません。ブラウザのプライベートモードなどを確認してください。</md-card>';return}
+  const list=mfilter==='all'?all:all.filter(m=>m.type===mfilter);
+  $('#m-count').textContent=`${list.length}件（全${all.length}件）`;
+  $('#m-grid').innerHTML=list.map(m=>{
+    const u=m.blob&&m.mime&&m.mime.startsWith('image/')?(murls[murls.length]=URL.createObjectURL(m.blob)):null,img=src=>`<img src="${esc(src)}" alt="" style="width:100%;max-height:200px;object-fit:cover;border-radius:16px">`;
+    const body=m.type==='file'?(u?img(u):`<div class="row" style="flex-wrap:nowrap"><md-icon>draft</md-icon><div class="grow"><div style="word-break:break-all">${esc(m.name)}</div><div class="muted">${fmtB(m.size||0)}</div></div></div>`):m.type==='url'?(isImgUrl(m.content)?img(m.content):'')+`<div style="word-break:break-all">${esc(m.content)}</div>`:`<div style="white-space:pre-wrap;word-break:break-word;max-height:160px;overflow:auto">${esc(m.content)}</div>`;
+    const b=(a,i,l)=>`<md-icon-button data-m="${a}:${m.id}" aria-label="${l}" title="${l}"><md-icon>${i}</md-icon></md-icon-button>`;
+    return `<md-card variant="outlined" class="col" style="gap:8px"><div class="muted">${m.type==='file'?esc(m.name):({text:'メモ',url:'URL'})[m.type]} ・ ${new Date(m.at).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</div>${body}<div class="row" style="gap:0;justify-content:flex-end">${u||(m.type==='url'&&isImgUrl(m.content))?b('pp','brush','Photopeaで編集'):''}${m.type==='url'?b('open','open_in_new','小窓で開く'):''}${m.type==='file'?b('dl','download','ダウンロード'):b('copy','content_copy','コピー')}${m.type==='text'?b('note','edit_note','ノートにする'):''}${b('del','delete','削除')}</div></md-card>`}).join('')||'<md-card variant="outlined" style="grid-column:1/-1" class="muted">まだ何もありません。Ctrl+V で貼り付けてみてください。</md-card>';
+}
+$('#m-grid').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-m]');if(!b)return;const [a,id]=b.dataset.m.split(':'),m=(await DB.all()).find(x=>x.id===id);if(!m)return;
+  if(a==='del'){await DB.del(id);renderMemos()}
+  else if(a==='copy'){try{await navigator.clipboard.writeText(m.content);toast('コピーしました')}catch{toast('コピーできませんでした')}}
+  else if(a==='open')openWin(m.content,'memo');
+  else if(a==='dl'){const l=document.createElement('a');l.href=URL.createObjectURL(m.blob);l.download=m.name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),3000)}
+  else if(a==='pp')photopea(m);
+  else if(a==='note'){notes.unshift({id:uid(),title:m.content.split('\n')[0].slice(0,40),body:m.content,at:Date.now()});cur=notes[0].id;S.set('notes',notes);S.set('curNote',cur);go('notes')}
+});
+$('#m-in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();saveText(e.target.value);e.target.value=''}});
+$('#m-up').onclick=()=>$('#m-file').click();
+$('#m-file').addEventListener('change',async e=>{await saveFiles(e.target.files);e.target.value=''});
+$('#m-filter').addEventListener('click',e=>{const c=e.target.closest('[data-f]');if(!c)return;mfilter=c.dataset.f;$$('#m-filter md-filter-chip').forEach(x=>x.selected=x===c);renderMemos()});
+const vm$=$('#v-memo');vm$.addEventListener('dragover',e=>e.preventDefault());vm$.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)saveFiles(e.dataTransfer.files);else{const t=e.dataTransfer.getData('text/plain');if(t)saveText(t)}});
+document.addEventListener('paste',async e=>{
+  if($('#d-pal').open||e.composedPath().some(n=>n.tagName&&(/^(INPUT|TEXTAREA)$/.test(n.tagName)||/^MD-.*(FIELD|SELECT)$/.test(n.tagName)||n.isContentEditable)))return;
+  const dt=e.clipboardData;if(!dt)return;
+  if(dt.files.length){e.preventDefault();await saveFiles(dt.files)}
+  else{const t=dt.getData('text/plain');if(t.trim()){e.preventDefault();await saveText(t)}}
+});
+/* ---- Photopea ---- */
+const PP=[['800×600','app.activeDocument.resizeImage(800, 600);'],['1080×1080','app.activeDocument.resizeImage(1080, 1080);'],['1920×1080','app.activeDocument.resizeImage(1920, 1080);'],['スクリプトなし','']];
+$('#pp-script').value=S.get('ppScript','app.activeDocument.resizeImage(800, 600);');
+$('#pp-pre').innerHTML=PP.map(([l],i)=>`<md-suggestion-chip label="${l}" data-pp="${i}"></md-suggestion-chip>`).join('');
+$('#pp-pre').addEventListener('click',e=>{const c=e.target.closest('[data-pp]');if(c){$('#pp-script').value=PP[c.dataset.pp][1];S.set('ppScript',$('#pp-script').value)}});
+$('#pp-script').addEventListener('input',e=>S.set('ppScript',e.target.value));
+$('#pp-blank').onclick=()=>photopea();
+function photopea(item){
+  const script=$('#pp-script').value.trim();
+  if(item&&item.type==='url'){const c={files:[item.content]};if(script)c.script=script;openWin('https://www.photopea.com/#'+encodeURIComponent(JSON.stringify(c)),'photopea','pp');return}
+  const w=openWin('https://www.photopea.com/','photopea','pp');
+  if(!w||!item||!item.blob)return;
+  item.blob.arrayBuffer().then(buf=>{let step=0;const send=()=>{if(step===0){step=1;w.postMessage(buf,'*')}};
+    const on=e=>{if(e.source!==w||e.data!=='done')return;if(step===0)send();else{if(script)w.postMessage(script,'*');window.removeEventListener('message',on)}};
+    window.addEventListener('message',on);setTimeout(send,8000);setTimeout(()=>window.removeEventListener('message',on),90000)});
+}
+/* ---- ツールごとの独立小窓 ---- */
+$('#b-pop').onclick=()=>openWin(location.href.split('#')[0]+'#app='+view,'app_'+view);
+window.addEventListener('focus',()=>{notes=S.get('notes',notes);tasks=S.get('tasks',tasks);links=S.get('links',links);if(view!=='ai'&&view!=='focus'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#n-gui')))go(view)});
+
+/* ---------- 設定の入出力 ---------- */
+const KEYS=['ppScript','nmode','links','notes','tasks','acts','theme','win','jh','jp','tlog','jAlways','vim'];
+function exportAll(){const o={app:'komado-work',version:1};KEYS.forEach(k=>o[k]=S.get(k,null));const {apiKey,...a}=cfg;o.api=a;download('komado-work.json',JSON.stringify(o,null,2),'application/json')}
+$('#ex-out').onclick=exportAll;
+$('#ex-in').onclick=()=>$('#ex-file').click();
+$('#ex-file').addEventListener('change',async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(o.app!=='komado-work')throw 0;KEYS.forEach(k=>{if(o[k]!=null)S.set(k,o[k])});if(o.api)S.set('api',{...o.api,apiKey:cfg.apiKey});location.reload()}catch{toast('読み込めませんでした。komado Workで出力したJSONを選んでください')}});
+
+/* ---------- コマンドパレットとショートカット ---------- */
+const cmds=()=>[...NAV.map(([id,l,ic],i)=>({n:'移動：'+TITLES[id],k:'Alt+'+(i+1),ic,f:()=>go(id)})),
+  {n:'新規ノート',k:'Alt+N',ic:'note_add',f:()=>{go('notes');$('#n-new').click()}},
+  {n:'タスクを追加',k:'Alt+T',ic:'add_task',f:()=>{go('tasks');setTimeout(()=>$('#t-in').focus(),60)}},
+  {n:'ダークモード切替',ic:'contrast',f:()=>$('#b-dark').click()},
+  {n:'小窓で開く：'+TITLES[view],ic:'picture_in_picture_alt',f:()=>$('#b-pop').click()},{n:'Photopeaを開く',ic:'brush',f:()=>photopea()},
+  {n:'設定をJSONで出力',ic:'download',f:exportAll},{n:'稼働時間をCSVで出力',ic:'table_view',f:exportCsv},
+  ...Object.keys(JP).map(k=>({n:'Joint AIの宛先：'+JP[k][0],ic:'hub',f:()=>{jp=k;S.set('jp',k);toast('宛先を'+JP[k][0]+'にしました')}})),
+  ...acts.map(a=>({n:'実行：'+a.name,ic:'bolt',f:()=>runPrompt(a.prompt)}))];
+let pl=[],pi=0;
+function drawPal(){const q=$('#pal-in').value.toLowerCase();pl=cmds().filter(c=>c.n.toLowerCase().includes(q));pi=Math.min(pi,Math.max(0,pl.length-1));$('#pal-list').innerHTML=pl.map((c,i)=>`<div class="task ${i===pi?'sel':''}" data-pi="${i}" style="cursor:pointer"><md-icon>${c.ic}</md-icon><span>${esc(c.n)}</span><small class="muted">${c.k||''}</small></div>`).join('')||'<div class="muted" style="padding:12px">該当するコマンドがありません</div>';$('#pal-list .sel')?.scrollIntoView({block:'nearest'})}
+function openPal(){$('#pal-in').value='';pi=0;drawPal();$('#d-pal').show();setTimeout(()=>$('#pal-in').focus(),120)}
+const runPal=i=>{const c=pl[i];if(!c)return;$('#d-pal').close();c.f()};
+$('#b-pal').onclick=openPal;
+$('#pal-in').addEventListener('input',()=>{pi=0;drawPal()});
+$('#pal-in').addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='ArrowDown'){pi=Math.min(pi+1,pl.length-1);drawPal();e.preventDefault()}else if(e.key==='ArrowUp'){pi=Math.max(pi-1,0);drawPal();e.preventDefault()}else if(e.key==='Enter'){runPal(pi);e.preventDefault()}});
+$('#pal-list').addEventListener('click',e=>{const r=e.target.closest('[data-pi]');if(r)runPal(+r.dataset.pi)});
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPal();return}
+  if(!e.altKey)return;
+  const d=/^Digit([1-9])$/.exec(e.code);
+  if(d&&NAV[d[1]-1]){e.preventDefault();go(NAV[d[1]-1][0])}
+  else if(e.code==='KeyN'){e.preventDefault();cmds().find(c=>c.n==='新規ノート').f()}
+  else if(e.code==='KeyT'){e.preventDefault();cmds().find(c=>c.n==='タスクを追加').f()}
+});
+
+/* ---------- 起動 ---------- */
+await customElements.whenDefined('md-filled-button').catch(()=>{});
+applyTheme();$('#th-seed').value=theme.seed;
+$('#f-date').textContent=new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'long'});
+setMode(nmode);vs();modelLabel();greet();renderJoint();drawTimer();drawDone();renderNotes();
+const ap=/app=(\w+)/.exec(location.hash);
+if(ap&&NAV.some(n=>n[0]===ap[1])){document.body.classList.add('solo');go(ap[1])}else go('home');
+</script>
+</body>
+</html>
