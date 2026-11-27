@@ -56,3 +56,7 @@
   * URLパラメータ受信に対応した各種SaaS（GitHub Issues、Linear、Figma等）とのワンクリック連携テンプレート拡充。
 * **Phase 3（マルチウィンドウ最適化）**:
   * 複数モニター環境での「小窓レイアウト一括保存＆ワンクリック復元（仕事モード／執筆モードの切り替え）」。
+
+Creator of this tool
+coding by DeveloperTangle Junya-atsking121
+Bug check by claudecode
